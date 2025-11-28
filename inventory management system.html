@@ -1,0 +1,188 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inventory Management System</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: url('https://images.unsplash.com/photo-1581092580502-24c1f1f58f5c?auto=format&fit=crop&w=1920&q=80') no-repeat center center fixed;
+      background-size: cover;
+      color: #333;
+    }
+    header {
+      background: rgba(0, 0, 0, 0.6);
+      padding: 20px;
+      color: white;
+      text-align: center;
+      font-size: 2rem;
+    }
+    .container {
+      max-width: 1000px;
+      margin: 30px auto;
+      padding: 30px;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    }
+    .form-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+    input[type="text"], input[type="number"] {
+      padding: 12px;
+      flex: 1;
+      font-size: 1rem;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+    button {
+      padding: 12px 20px;
+      font-size: 1rem;
+      background-color: #3498db;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #2c80b4;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 12px;
+      text-align: center;
+    }
+    th {
+      background-color: #3498db;
+      color: white;
+    }
+    .highlight {
+      background-color: #e8f5e9;
+    }
+  </style>
+</head>
+<body>
+  <header>Inventory Management System</header>
+  <div class="container">
+    <div class="form-group">
+      <input type="text" id="name" placeholder="Product Name" />
+      <input type="number" id="quantity" placeholder="Quantity" />
+      <input type="number" id="price" placeholder="Price ($)" />
+      <button onclick="addProduct()">Add Product</button>
+    </div>
+    <div class="form-group">
+      <input type="text" id="search" placeholder="Search Product by Name" />
+      <button onclick="searchProduct()">Search</button>
+      <button onclick="sortProducts()">Sort by Name</button>
+    </div>
+    <div class="form-group">
+      <input type="text" id="updateName" placeholder="Product Name to Update" />
+      <input type="number" id="updateQuantity" placeholder="New Quantity" />
+      <input type="number" id="updatePrice" placeholder="New Price ($)" />
+      <button onclick="updateProduct()">Update</button>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Product Name</th>
+          <th>Quantity</th>
+          <th>Price ($)</th>
+        </tr>
+      </thead>
+      <tbody id="inventoryTable"></tbody>
+    </table>
+  </div>
+
+  <script>
+    let inventory = [];
+
+
+
+    
+    function addProduct() {
+      const name = document.getElementById('name').value.trim();
+      const quantity = parseInt(document.getElementById('quantity').value);
+      const price = parseFloat(document.getElementById('price').value);
+
+      if (!name || isNaN(quantity) || isNaN(price)) {
+        alert("Please enter valid product details.");
+        return;
+      }
+
+      inventory.push({ name, quantity, price });
+      renderTable();
+    }
+
+    //Linear Search
+    function searchProduct() {
+      const search = document.getElementById('search').value.toLowerCase();
+      const rows = document.querySelectorAll('#inventoryTable tr');
+      rows.forEach(row => row.classList.remove('highlight'));
+
+      for (let i = 0; i < inventory.length; i++) {
+        if (inventory[i].name.toLowerCase() === search) {
+          rows[i].classList.add('highlight');
+          return;
+        }
+      }
+
+      alert('Product not found.');
+    }
+
+    // Sort the product alphabetically
+    //Sorting
+    function sortProducts() {
+      inventory.sort((a, b) => a.name.localeCompare(b.name));//timesort mergesort+insertion sort
+      renderTable();
+    }
+
+    function updateProduct() {
+      const name = document.getElementById('updateName').value.trim().toLowerCase();
+      const quantity = parseInt(document.getElementById('updateQuantity').value);
+      const price = parseFloat(document.getElementById('updatePrice').value);
+
+      const product = inventory.find(item => item.name.toLowerCase() === name);
+      if (product) {
+        if (!isNaN(quantity)) product.quantity = quantity;
+        if (!isNaN(price)) product.price = price;
+        renderTable();
+        alert('Product updated.');
+      } else {
+        alert('Product not found.');
+      }
+    }
+
+
+    //Dynamically updates the product table
+    function renderTable() {
+      const table = document.getElementById('inventoryTable');
+      table.innerHTML = '';
+      inventory.forEach(item => {
+        table.innerHTML += `
+          <tr>
+            <td>${item.name}</td>
+            <td>${item.quantity}</td>
+            <td>$${item.price.toFixed(2)}</td>
+          </tr>`;
+      });
+    }
+  </script>
+</body>
+</html>
+
+
